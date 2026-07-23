@@ -21,7 +21,7 @@ jobs:
 
       - run: flutter pub get
 
-      - run: flutter build web --release --base-href "/blog-forum/"
+      - run: flutter build web --release --base-href "/simple-blog-forum/"
 
       # Fix deep links on GitHub Pages
       - run: cp build/web/index.html build/web/404.html
