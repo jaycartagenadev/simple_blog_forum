@@ -6,14 +6,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../utils/app_theme.dart';
 
-/// A grid of image thumbnails used by the create/edit post and
-/// create/edit comment forms.
-///
-/// - [existingUrls]: images already saved (network URLs), only present
-///   when editing.
-/// - [newFiles]: images picked in this session, not uploaded yet.
-/// - Tapping the "Add" tile opens the gallery multi-picker.
-/// - Each thumbnail has a small delete button.
 class EditableImageGrid extends StatelessWidget {
   final List<String> existingUrls;
   final List<XFile> newFiles;

@@ -7,6 +7,7 @@ import '../../providers/post_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../router/app_router.dart';
 import '../../utils/app_theme.dart';
+import '../../utils/responsive.dart';
 import '../../widgets/post_card.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/user_avatar.dart';
@@ -66,19 +67,39 @@ class _PostListScreenState extends State<PostListScreen> {
     final postProvider = context.watch<PostProvider>();
     _syncProfileForCurrentUser(auth.currentUser?.id);
 
+    final padH = Responsive.pagePadding(context);
+    final isMobile = Responsive.isMobile(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'THE FORUM',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 3,
-            color: AppColors.ink,
-          ),
+        titleSpacing: padH,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [AppColors.plum, AppColors.plumDark]),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: const Icon(Icons.forum_rounded, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 10),
+            const Text('The Forum'),
+          ],
         ),
         actions: [
           if (auth.isAuthenticated) ...[
+            if (!isMobile)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: OutlinedButton.icon(
+                  onPressed: () => context.push(AppRoutes.createPost),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('New post'),
+                ),
+              ),
             IconButton(
               tooltip: 'Profile',
               onPressed: () => context.push(AppRoutes.profile),
@@ -106,27 +127,33 @@ class _PostListScreenState extends State<PostListScreen> {
               onPressed: () => context.push(AppRoutes.login),
               child: const Text('Sign in'),
             ),
-          const SizedBox(width: 8),
+          SizedBox(width: padH.clamp(8, 24).toDouble()),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.divider),
+        ),
       ),
-      floatingActionButton: auth.isAuthenticated
+      floatingActionButton: (auth.isAuthenticated && isMobile)
           ? FloatingActionButton.extended(
               onPressed: () => context.push(AppRoutes.createPost),
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text(
-                'New post',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-              ),
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('New post'),
             )
           : null,
       body: RefreshIndicator(
         onRefresh: () => context.read<PostProvider>().loadInitial(),
-        child: _buildBody(context, postProvider),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: Responsive.contentMaxWidth(context)),
+            child: _buildBody(context, postProvider, auth),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, PostProvider provider) {
+  Widget _buildBody(BuildContext context, PostProvider provider, AuthProvider auth) {
     if (provider.isLoadingInitial && provider.posts.isEmpty) {
       return const LoadingView();
     }
@@ -143,12 +170,19 @@ class _PostListScreenState extends State<PostListScreen> {
       );
     }
 
+    final padH = Responsive.pagePadding(context);
+    final showGuestBanner = !auth.isAuthenticated;
+
     return ListView.separated(
       controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
-      itemCount: provider.posts.length + 1,
+      padding: EdgeInsets.fromLTRB(padH, 16, padH, 100),
+      itemCount: provider.posts.length + 1 + (showGuestBanner ? 1 : 0),
       separatorBuilder: (context, i) => const SizedBox(height: 14),
       itemBuilder: (context, i) {
+        if (showGuestBanner) {
+          if (i == 0) return const _GuestBanner();
+          i -= 1;
+        }
         if (i == provider.posts.length) {
           if (provider.isLoadingMore) {
             return const Padding(
@@ -158,16 +192,10 @@ class _PostListScreenState extends State<PostListScreen> {
           }
           if (!provider.hasMore) {
             return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
+              padding: EdgeInsets.symmetric(vertical: 20),
               child: Center(
-                child: Text(
-                  '— end —',
-                  style: TextStyle(
-                    color: AppColors.subtleText,
-                    fontSize: 12,
-                    letterSpacing: 2,
-                  ),
-                ),
+                child: Text("You're all caught up",
+                    style: TextStyle(color: AppColors.subtleText)),
               ),
             );
           }
@@ -175,6 +203,81 @@ class _PostListScreenState extends State<PostListScreen> {
         }
         return PostCard(post: provider.posts[i]);
       },
+    );
+  }
+}
+
+class _GuestBanner extends StatelessWidget {
+  const _GuestBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = Responsive.isMobile(context);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [AppColors.plum, AppColors.plumDark]),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: isMobile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _GuestBannerText(),
+                const SizedBox(height: 14),
+                SizedBox(width: double.infinity, child: _GuestBannerButton()),
+              ],
+            )
+          : Row(
+              children: [
+                const Expanded(child: _GuestBannerText()),
+                const SizedBox(width: 16),
+                _GuestBannerButton(),
+              ],
+            ),
+    );
+  }
+}
+
+class _GuestBannerText extends StatelessWidget {
+  const _GuestBannerText();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'Join the conversation',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: Responsive.h2(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Sign in to post, comment, and build your profile.',
+          style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 14),
+        ),
+      ],
+    );
+  }
+}
+
+class _GuestBannerButton extends StatelessWidget {
+  const _GuestBannerButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: () => context.push(AppRoutes.login),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.white,
+        foregroundColor: AppColors.plum,
+      ),
+      child: const Text('Sign in'),
     );
   }
 }

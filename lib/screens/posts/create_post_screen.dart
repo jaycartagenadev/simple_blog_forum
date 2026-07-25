@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/post_provider.dart';
 import '../../services/post_service.dart';
 import '../../utils/app_theme.dart';
+import '../../utils/responsive.dart';
 import '../../utils/validators.dart';
 import '../../widgets/editable_image_grid.dart';
 
@@ -64,82 +65,103 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final padH = Responsive.pagePadding(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('New post'),
         actions: [
-          TextButton(
-            onPressed: _isSubmitting ? null : _submit,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.ink,
-              textStyle: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: FilledButton(
+              onPressed: _isSubmitting ? null : _submit,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.plum,
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                minimumSize: const Size(0, 40),
               ),
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Text('Publish'),
             ),
-            child: _isSubmitting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.ink,
-                    ),
-                  )
-                : const Text('Post'),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            children: [
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.ink,
-                ),
-                validator: (v) => Validators.required(v, field: 'Title'),
-                textCapitalization: TextCapitalization.sentences,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: Responsive.contentMaxWidth(context)),
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(padH, 20, padH, 40),
+                children: [
+                  TextFormField(
+                    controller: _titleController,
+                    style: TextStyle(
+                      fontSize: Responsive.isMobile(context) ? 24 : 28,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                      height: 1.25,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Title',
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    validator: (v) => Validators.required(v, field: 'Title'),
+                    textCapitalization: TextCapitalization.sentences,
+                    maxLines: null,
+                  ),
+                  const SizedBox(height: 8),
+                  const Divider(height: 1),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _contentController,
+                    style: const TextStyle(fontSize: 16, height: 1.5, color: AppColors.ink),
+                    decoration: const InputDecoration(
+                      hintText: "What's on your mind?",
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    minLines: 8,
+                    maxLines: 24,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: (v) => Validators.required(v, field: 'Content'),
+                  ),
+                  const SizedBox(height: 28),
+                  Row(
+                    children: [
+                      const Icon(Icons.image_outlined, size: 18, color: AppColors.subtleText),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Images',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  EditableImageGrid(
+                    existingUrls: const [],
+                    newFiles: _images,
+                    tileSize: Responsive.isMobile(context) ? 92 : 108,
+                    onRemoveExisting: (_) {},
+                    onRemoveNew: (i) => setState(() => _images.removeAt(i)),
+                    onAddImages: (picked) => setState(() => _images.addAll(picked)),
+                  ),
+                ],
               ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _contentController,
-                decoration: const InputDecoration(
-                  labelText: "What's on your mind?",
-                  alignLabelWithHint: true,
-                ),
-                minLines: 6,
-                maxLines: 14,
-                textCapitalization: TextCapitalization.sentences,
-                validator: (v) => Validators.required(v, field: 'Content'),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'IMAGES',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                  color: AppColors.subtleText,
-                ),
-              ),
-              const SizedBox(height: 12),
-              EditableImageGrid(
-                existingUrls: const [],
-                newFiles: _images,
-                onRemoveExisting: (_) {},
-                onRemoveNew: (i) => setState(() => _images.removeAt(i)),
-                onAddImages: (picked) =>
-                    setState(() => _images.addAll(picked)),
-              ),
-            ],
+            ),
           ),
         ),
       ),

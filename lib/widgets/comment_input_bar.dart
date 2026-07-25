@@ -4,8 +4,6 @@ import 'package:image_picker/image_picker.dart';
 import '../utils/app_theme.dart';
 import 'editable_image_grid.dart';
 
-/// Persistent input bar at the bottom of the post detail screen for
-/// adding a new comment, with optional multiple images.
 class CommentInputBar extends StatefulWidget {
   final bool isSubmitting;
   final Future<bool> Function(String content, List<XFile> images) onSubmit;
@@ -66,8 +64,7 @@ class _CommentInputBarState extends State<CommentInputBar> {
                 tileSize: 64,
                 onRemoveExisting: (_) {},
                 onRemoveNew: (i) => setState(() => _images.removeAt(i)),
-                onAddImages: (picked) =>
-                    setState(() => _images.addAll(picked)),
+                onAddImages: (picked) => setState(() => _images.addAll(picked)),
               ),
               const SizedBox(height: 8),
             ],

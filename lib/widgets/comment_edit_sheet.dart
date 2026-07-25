@@ -5,7 +5,6 @@ import '../models/comment_model.dart';
 import '../utils/app_theme.dart';
 import 'editable_image_grid.dart';
 
-/// Result returned by the edit sheet when the user saves.
 class CommentEditResult {
   final String content;
   final List<String> keptExistingUrls;
@@ -110,7 +109,8 @@ class _CommentEditSheetState extends State<_CommentEditSheet> {
               controller: _controller,
               minLines: 2,
               maxLines: 5,
-              decoration: const InputDecoration(hintText: 'Update your comment…'),
+              decoration:
+                  const InputDecoration(hintText: 'Update your comment…'),
             ),
             const SizedBox(height: 12),
             EditableImageGrid(
@@ -121,7 +121,8 @@ class _CommentEditSheetState extends State<_CommentEditSheet> {
                 _deletedUrls.add(url);
               }),
               onRemoveNew: (i) => setState(() => _newImages.removeAt(i)),
-              onAddImages: (picked) => setState(() => _newImages.addAll(picked)),
+              onAddImages: (picked) =>
+                  setState(() => _newImages.addAll(picked)),
             ),
             const SizedBox(height: 16),
             Row(

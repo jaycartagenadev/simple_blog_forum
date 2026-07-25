@@ -68,7 +68,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (picked == null) return;
     setState(() => _isSavingAvatar = true);
-    final ok = await context.read<ProfileProvider>().updateAvatar(userId, picked);
+    final ok =
+        await context.read<ProfileProvider>().updateAvatar(userId, picked);
     if (mounted) {
       setState(() => _isSavingAvatar = false);
       if (!ok) {
@@ -113,150 +114,172 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (userId != null) profileProvider.load(userId);
                     },
                   )
-                : ListView(
-                    padding: const EdgeInsets.all(24),
-                    children: [
-                      Center(
-                        child: Stack(
-                          children: [
-                            _isSavingAvatar
-                                ? Container(
-                                    width: 96,
-                                    height: 96,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.divider,
-                                      shape: BoxShape.circle,
+                : Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth:
+                            600, // Change to 500-700 depending on your preference
+                      ),
+                      child: ListView(
+                        padding: const EdgeInsets.all(24),
+                        children: [
+                          Center(
+                            child: Stack(
+                              children: [
+                                _isSavingAvatar
+                                    ? Container(
+                                        width: 96,
+                                        height: 96,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.divider,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child:
+                                            const CircularProgressIndicator(),
+                                      )
+                                    : UserAvatar(
+                                        avatarUrl: profile.avatarUrl,
+                                        name: profile.name,
+                                        radius: 48,
+                                      ),
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: GestureDetector(
+                                    onTap:
+                                        _isSavingAvatar ? null : _changeAvatar,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.plum,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(Icons.camera_alt,
+                                          size: 16, color: Colors.white),
                                     ),
-                                    child: const CircularProgressIndicator(),
-                                  )
-                                : UserAvatar(
-                                    avatarUrl: profile.avatarUrl,
-                                    name: profile.name,
-                                    radius: 48,
                                   ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: GestureDetector(
-                                onTap: _isSavingAvatar ? null : _changeAvatar,
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.plum,
-                                    shape: BoxShape.circle,
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (profile.avatarUrl != null) ...[
+                            const SizedBox(height: 10),
+                            Center(
+                              child: TextButton(
+                                onPressed:
+                                    _isSavingAvatar ? null : _removeAvatar,
+                                style: TextButton.styleFrom(
+                                    foregroundColor: AppColors.danger),
+                                child: const Text('Remove photo'),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          Text(
+                            profile.email ?? auth.currentUser?.email ?? '',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.subtleText),
+                          ),
+                          const SizedBox(height: 24),
+                          Text('Name',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 8),
+                          if (_isEditingName)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _nameController,
+                                    autofocus: true,
+                                    decoration:
+                                        const InputDecoration(isDense: true),
                                   ),
-                                  child: const Icon(Icons.camera_alt,
-                                      size: 16, color: Colors.white),
+                                ),
+                                const SizedBox(width: 8),
+                                _isSavingName
+                                    ? const Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2),
+                                        ),
+                                      )
+                                    : IconButton(
+                                        onPressed: _saveName,
+                                        icon: const Icon(Icons.check,
+                                            color: AppColors.plum),
+                                      ),
+                                IconButton(
+                                  onPressed: () => setState(() {
+                                    _isEditingName = false;
+                                    _nameController.text = profile.name;
+                                  }),
+                                  icon: const Icon(Icons.close),
+                                ),
+                              ],
+                            )
+                          else
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    profile.name,
+                                    style:
+                                        Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () =>
+                                      setState(() => _isEditingName = true),
+                                  icon: const Icon(Icons.edit_outlined,
+                                      color: AppColors.plum),
+                                ),
+                              ],
+                            ),
+                          const SizedBox(height: 36),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: FilledButton.icon(
+                              onPressed: () async {
+                                final confirmed = await showConfirmDialog(
+                                  context,
+                                  title: 'Log out',
+                                  message: 'Are you sure you want to log out?',
+                                  confirmLabel: 'Log out',
+                                  isDestructive: false,
+                                );
+
+                                if (confirmed) {
+                                  await auth.signOut();
+                                }
+                              },
+                              icon: const Icon(Icons.logout_rounded, size: 20),
+                              label: const Text(
+                                'Log out',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: .2,
+                                ),
+                              ),
+                              style: FilledButton.styleFrom(
+                                elevation: 0,
+                                backgroundColor:
+                                    AppColors.danger.withOpacity(.08),
+                                foregroundColor: AppColors.danger,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          )
+                        ],
                       ),
-                      if (profile.avatarUrl != null) ...[
-                        const SizedBox(height: 10),
-                        Center(
-                          child: TextButton(
-                            onPressed: _isSavingAvatar ? null : _removeAvatar,
-                            style: TextButton.styleFrom(
-                                foregroundColor: AppColors.danger),
-                            child: const Text('Remove photo'),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-                      Text(
-                        profile.email ?? auth.currentUser?.email ?? '',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.subtleText),
-                      ),
-                      const SizedBox(height: 24),
-                      Text('Name', style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      if (_isEditingName)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _nameController,
-                                autofocus: true,
-                                decoration:
-                                    const InputDecoration(isDense: true),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            _isSavingName
-                                ? const Padding(
-                                    padding: EdgeInsets.all(8),
-                                    child: SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    ),
-                                  )
-                                : IconButton(
-                                    onPressed: _saveName,
-                                    icon: const Icon(Icons.check,
-                                        color: AppColors.plum),
-                                  ),
-                            IconButton(
-                              onPressed: () => setState(() {
-                                _isEditingName = false;
-                                _nameController.text = profile.name;
-                              }),
-                              icon: const Icon(Icons.close),
-                            ),
-                          ],
-                        )
-                      else
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                profile.name,
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () =>
-                                  setState(() => _isEditingName = true),
-                              icon: const Icon(Icons.edit_outlined,
-                                  color: AppColors.plum),
-                            ),
-                          ],
-                        ),
-                      const SizedBox(height: 36),
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          final confirmed = await showConfirmDialog(
-                            context,
-                            title: 'Log out',
-                            message: 'Are you sure you want to log out?',
-                            confirmLabel: 'Log out',
-                            isDestructive: false,
-                          );
-                          if (confirmed) {
-                            await auth.signOut();
-                            // No manual navigation here: `/profile` is a
-                            // protected route, so the moment
-                            // isAuthenticated flips to false, go_router's
-                            // redirect (driven by AuthProvider as its
-                            // refreshListenable) already takes us to
-                            // /login. Also navigating here would race with
-                            // that redirect and could leave the screen
-                            // stuck.
-                          }
-                        },
-                        icon: const Icon(Icons.logout),
-                        label: const Text('Log out'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.danger,
-                          side: const BorderSide(color: AppColors.danger),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
       ),
     );
