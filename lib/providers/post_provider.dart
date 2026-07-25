@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../models/post_model.dart';
 import '../services/post_service.dart';
 
-/// Drives the public, paginated post listing (visible whether or not the
-/// user is logged in).
 class PostProvider extends ChangeNotifier {
   final PostService _service = PostService();
   static const int pageSize = 10;
@@ -29,8 +27,7 @@ class PostProvider extends ChangeNotifier {
     _hasMore = true;
     notifyListeners();
     try {
-      final result =
-          await _service.fetchPosts(page: 0, pageSize: pageSize);
+      final result = await _service.fetchPosts(page: 0, pageSize: pageSize);
       _posts
         ..clear()
         ..addAll(result);
@@ -49,8 +46,7 @@ class PostProvider extends ChangeNotifier {
     _isLoadingMore = true;
     notifyListeners();
     try {
-      final result =
-          await _service.fetchPosts(page: _page, pageSize: pageSize);
+      final result = await _service.fetchPosts(page: _page, pageSize: pageSize);
       _posts.addAll(result);
       _hasMore = result.length == pageSize;
       _page++;
@@ -62,7 +58,5 @@ class PostProvider extends ChangeNotifier {
     }
   }
 
-  /// Called after a post is created/edited/deleted elsewhere so the list
-  /// reflects the change next time it's visible.
   Future<void> refresh() => loadInitial();
 }

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Minimalist monochrome palette — pure white/black with neutral grays.
 class AppColors {
-  static const Color ink = Color(0xFF0F0F0F); // near-black, primary text
-  static const Color plum = Color(0xFF0F0F0F); // primary action (black)
+  static const Color ink = Color(0xFF0F0F0F); 
+  static const Color plum = Color(0xFF0F0F0F); 
   static const Color plumDark = Color(0xFF000000);
-  static const Color gold = Color(0xFF3D3D3D); // secondary accent (dark gray)
-  static const Color paper = Color(0xFFFFFFFF); // app background (pure white)
+  static const Color gold = Color(0xFF3D3D3D); 
+  static const Color paper = Color(0xFFFFFFFF);
   static const Color card = Color(0xFFFFFFFF);
   static const Color subtleText = Color(0xFF757575);
   static const Color divider = Color(0xFFE0E0E0);

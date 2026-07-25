@@ -6,8 +6,6 @@ import '../models/post_model.dart';
 import '../services/comment_service.dart';
 import '../services/post_service.dart';
 
-/// Created fresh for each PostDetailScreen instance (see AppRouter), so
-/// state naturally resets when the user navigates to a different post.
 class PostDetailProvider extends ChangeNotifier {
   final String postId;
   final PostService _postService = PostService();

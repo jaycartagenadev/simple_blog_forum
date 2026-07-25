@@ -5,8 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
 
-/// Wraps Supabase auth state as a ChangeNotifier so both Provider-based
-/// widgets and go_router's `refreshListenable` can react to sign in/out.
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
   late final StreamSubscription<AuthState> _authSub;

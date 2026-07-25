@@ -70,8 +70,6 @@ class PostService {
     return postId;
   }
 
-  /// Updates a post's text, deletes any removed images (from storage +
-  /// DB), and uploads/links any newly added images.
   Future<void> updatePost({
     required String userId,
     required String postId,
@@ -105,8 +103,6 @@ class PostService {
     );
   }
 
-  /// Deletes a post. Storage files are removed explicitly; the DB rows
-  /// for post_images/comments/comment_images cascade automatically.
   Future<void> deletePost({
     required String postId,
     required List<String> imageUrls,
