@@ -49,9 +49,13 @@ class _PostDetailView extends StatelessWidget {
               icon: const Icon(Icons.more_horiz, color: AppColors.ink),
               onSelected: (value) async {
                 if (value == 'edit') {
-                  context.push(AppRoutes.editPost(post.id));
-                } else if (value == 'delete') {
-                  await _deletePost(context, post.id, post.imageUrls);
+                  final updated = await context.push<bool>(
+                    AppRoutes.editPost(post.id),
+                  );
+
+                  if (updated == true && context.mounted) {
+                    await context.read<PostDetailProvider>().load();
+                  }
                 }
               },
               itemBuilder: (context) => const [

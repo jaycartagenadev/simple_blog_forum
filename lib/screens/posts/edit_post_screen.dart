@@ -87,7 +87,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
       if (mounted) {
         await context.read<PostProvider>().refresh();
       }
-      if (mounted) context.pop();
+      if (mounted) context.pop(true);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
